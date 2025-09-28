@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-time Chat App</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app hero-background">
+        <!-- Authentication Screen -->
+        <div id="authScreen" class="screen active">
+            <div class="auth-container">
+                <div class="auth-form-wrapper">
+                    <div class="auth-header">
+                        <h1><i class="fas fa-comments"></i> Chat Pods</h1>
+                        <p class="subtitle">Connect, Chat, and Collaborate</p>
+                    </div>
+
+                    <!-- Login Form -->
+                    <div id="loginForm" class="auth-form active">
+                        <h2>Welcome Back</h2>
+                        <p class="form-description">Sign in to continue to your chat pods</p>
+
+                        <form id="loginFormElement">
+                            <div class="input-group">
+                                <i class="fas fa-user"></i>
+                                <input type="text" id="loginUsername" placeholder="Username" required minlength="3" maxlength="20">
+                                <span class="input-error" id="loginUsernameError"></span>
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" id="loginEmail" placeholder="Email address" required>
+                                <span class="input-error" id="loginEmailError"></span>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-sign-in-alt"></i> Sign In
+                            </button>
+                        </form>
+
+                        <div class="auth-switch">
+                            <p>Don't have an account? <button type="button" id="showSignup" class="link-btn">Sign up here</button></p>
+                        </div>
+                    </div>
+
+                    <!-- Signup Form -->
+                    <div id="signupForm" class="auth-form">
+                        <h2>Create Account</h2>
+                        <p class="form-description">Join the Chat Pods community today</p>
+
+                        <form id="signupFormElement">
+                            <div class="input-group">
+                                <i class="fas fa-user"></i>
+                                <input type="text" id="signupUsername" placeholder="Choose a username" required minlength="3" maxlength="20">
+                                <span class="input-help">3-20 characters, letters and numbers only</span>
+                                <span class="input-error" id="signupUsernameError"></span>
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-envelope"></i>
+                                <input type="email" id="signupEmail" placeholder="Your email address" required>
+                                <span class="input-help">We'll never share your email</span>
+                                <span class="input-error" id="signupEmailError"></span>
+                            </div>
+                            <div class="input-group">
+                                <i class="fas fa-user-tag"></i>
+                                <input type="text" id="signupDisplayName" placeholder="Display name (optional)" maxlength="30">
+                                <span class="input-help">How others will see you in chat</span>
+                            </div>
+                            <div class="checkbox-group">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="agreeTerms" required>
+                                    <span class="checkmark"></span>
+                                </label>
+                                I agree to the <button type="button" class="link-btn" id="showTerms">Terms of Service</button>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-user-plus"></i> Create Account
+                            </button>
+                        </form>
+
+                        <div class="auth-switch">
+                            <p>Already have an account? <button type="button" id="showLogin" class="link-btn">Sign in here</button></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Chat Screen -->
+        <div id="chatScreen" class="screen">
+            <div class="chat-container">
+                <!-- Sidebar -->
+                <div class="sidebar">
+                    <div class="sidebar-header">
+                        <div class="user-info">
+                            <div class="user-info-avatar">
+                                <i class="fas fa-user"></i>
+                            </div>
+                            <div class="user-info-details">
+                                <div class="user-info-name" id="currentUsername"></div>
+                                <div class="user-info-status">
+                                    <div class="status-dot"></div>
+                                    Online
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sidebar-actions">
+                            <button class="sidebar-action-btn" title="Settings" type="button">
+                                <span class="sr-only">Settings</span>
+                                <i class="fas fa-cog"></i>
+                            </button>
+                            <button id="logoutBtn" class="sidebar-action-btn" title="Logout" type="button">
+                                <span class="sr-only">Logout</span>
+                                <i class="fas fa-sign-out-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-comments section-header-icon"></i>
+                                Chat Pods
+                            </h3>
+                            <div class="section-header-actions">
+                                <button id="createPodBtn" class="section-add-btn" title="Create Pod" type="button">
+                                    <span class="sr-only">Create Pod</span>
+                                    <i class="fas fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="podsList" class="pods-list">
+                            <!-- Pods will be loaded here -->
+                        </div>
+                    </div>
+
+                    <div class="sidebar-section">
+                        <div class="section-header">
+                            <h3>
+                                <i class="fas fa-users section-header-icon"></i>
+                                Online Users
+                            </h3>
+                        </div>
+                        <div id="onlineUsersList" class="users-list">
+                            <!-- Online users will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Chat Area -->
+                <div class="main-chat">
+                    <div id="welcomeScreen" class="welcome-screen active">
+                        <div class="welcome-content">
+                            <i class="fas fa-comments welcome-icon"></i>
+                            <h2>Welcome to Chat Pods!</h2>
+                            <p>Select a pod from the sidebar to start chatting, or create a new one to get started with your team.</p>
+                            <div class="welcome-actions">
+                                <button class="welcome-btn" id="welcomeCreatePod" type="button">
+                                    <i class="fas fa-plus"></i>
+                                    Create New Pod
+                                </button>
+                                <button class="welcome-btn secondary" id="welcomeJoinPod" type="button">
+                                    <i class="fas fa-users"></i>
+                                    Browse Pods
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="joinPodScreen" class="join-pod-screen">
+                        <div class="join-pod-content">
+                            <i class="fas fa-users join-pod-icon"></i>
+                            <h2 id="joinPodTitle">Join Community</h2>
+                            <p id="joinPodDescription">You need to join this community to view messages and participate in discussions.</p>
+                            <div class="pod-preview">
+                                <div class="pod-preview-header">
+                                    <div class="pod-preview-icon">
+                                        <i class="fas fa-comments"></i>
+                                    </div>
+                                    <div class="pod-preview-info">
+                                        <h3 id="previewPodName">Pod Name</h3>
+                                        <div class="pod-preview-meta">
+                                            <span id="previewMemberCount">
+                                                <i class="fas fa-users"></i>
+                                                <span id="previewMemberCountText">0 members</span>
+                                            </span>
+                                            <span id="previewCreator">
+                                                <i class="fas fa-user"></i>
+                                                Created by <span id="previewCreatorName">Unknown</span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="pod-preview-description" id="previewPodDescription">
+                                    No description available
+                                </div>
+                            </div>
+                            <div class="join-pod-actions">
+                                <button class="join-pod-btn" id="joinPodBtn" type="button">
+                                    <i class="fas fa-plus"></i>
+                                    Join Community
+                                </button>
+                                <button class="join-pod-btn secondary" id="cancelJoinBtn" type="button">
+                                    <i class="fas fa-arrow-left"></i>
+                                    Back to Pods
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="chatArea" class="chat-area">
+                        <!-- Chat Header -->
+                        <div class="chat-header">
+                            <div class="pod-info">
+                                <div class="pod-info-icon">
+                                    <i class="fas fa-comments"></i>
+                                </div>
+                                <div class="pod-info-details">
+                                    <h3 id="currentPodName">Pod Name</h3>
+                                    <div class="pod-info-meta">
+                                        <span id="memberCount" class="member-count">
+                                            <i class="fas fa-users"></i>
+                                            <span id="memberCountText">0 members</span>
+                                        </span>
+                                        <div class="pod-activity-status">
+                                            <div class="activity-dot"></div>
+                                            Active now
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chat-header-actions">
+                                <button class="chat-action-btn" title="Search Messages" type="button">
+                                    <span class="sr-only">Search Messages</span>
+                                    <i class="fas fa-search"></i>
+                                </button>
+                                <button class="chat-action-btn" title="Pod Info" type="button">
+                                    <span class="sr-only">Pod Info</span>
+                                    <i class="fas fa-info-circle"></i>
+                                </button>
+                                <button id="podSettingsBtn" class="chat-action-btn" title="Pod Settings" type="button">
+                                    <span class="sr-only">Pod Settings</span>
+                                    <i class="fas fa-cog"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Messages Container -->
+                        <div id="messagesContainer" class="messages-container">
+                            <!-- Messages will appear here -->
+                        </div>
+
+                        <!-- Typing Indicator -->
+                        <div id="typingIndicator" class="typing-indicator">
+                            <!-- Typing indicators will appear here -->
+                        </div>
+
+                        <!-- Message Input -->
+                        <div class="message-input-container">
+                            <!-- Image Preview -->
+                            <div id="imagePreview" class="image-preview">
+                                <div class="image-preview-header">
+                                    <span class="image-preview-title">Image Ready to Send</span>
+                                    <button class="image-preview-close" type="button">
+                                        <span class="sr-only">Close Preview</span>
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                                <div class="image-preview-content">
+                                    <img class="image-preview-thumbnail" id="previewThumbnail" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Preview">
+                                    <div class="image-preview-info">
+                                        <div class="image-preview-name" id="previewName"></div>
+                                        <div class="image-preview-details" id="previewDetails"></div>
+                                    </div>
+                                </div>
+                                <div class="image-preview-actions">
+                                    <button class="preview-btn preview-btn-cancel" type="button">Cancel</button>
+                                    <button class="preview-btn preview-btn-send" type="button">Send Image</button>
+                                </div>
+                            </div>
+                            <div class="input-wrapper">
+                                <div class="input-actions">
+                                    <button id="imageUploadBtn" class="input-btn image-upload-btn" title="Upload Image" type="button">
+                                        <span class="sr-only">Upload Image</span>
+                                        <i class="fas fa-image"></i>
+                                    </button>
+                                    <button class="input-btn emoji-btn" title="Add Emoji" type="button">
+                                        <span class="sr-only">Add Emoji</span>
+                                        <i class="fas fa-smile"></i>
+                                    </button>
+                                </div>
+                                <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                                <textarea id="messageInput" placeholder="Type a message..." maxlength="1000" rows="1"></textarea>
+                                <div class="input-actions">
+                                    <button class="input-btn voice-btn" title="Voice Message" type="button">
+                                        <span class="sr-only">Voice Message</span>
+                                        <i class="fas fa-microphone"></i>
+                                    </button>
+                                    <button id="sendBtn" class="input-btn" title="Send Message" type="button" disabled>
+                                        <span class="sr-only">Send Message</span>
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="character-counter" id="characterCounter">0/1000</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Create Pod Modal -->
+        <div id="createPodModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Create New Pod</h3>
+                    <button class="close-btn" id="closePodModal" type="button">
+                        <span class="sr-only">Close Modal</span>
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="createPodForm">
+                    <div class="form-group">
+                        <label for="podName">Pod Name</label>
+                        <input type="text" id="podName" name="podName" required maxlength="50">
+                    </div>
+                    <div class="form-group">
+                        <label for="podDescription">Description (Optional)</label>
+                        <textarea id="podDescription" name="podDescription" rows="3" maxlength="200"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="maxMembers">Max Members</label>
+                        <input type="number" id="maxMembers" name="maxMembers" min="2" max="1000" value="100">
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="isPrivate" name="isPrivate">
+                            Private Pod
+                        </label>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="cancelPodBtn">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Create Pod</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Browse Pods Modal -->
+        <div id="browsePodsModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Browse Available Pods</h3>
+                    <button class="close-btn" id="closeBrowseModal" type="button">
+                        <span class="sr-only">Close Modal</span>
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="search-container">
+                        <div class="input-group">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="podSearchInput" placeholder="Search pods by name or topic..." maxlength="50">
+                        </div>
+                    </div>
+                    <div class="filter-container">
+                        <div class="filter-tags">
+                            <button class="filter-tag active" data-filter="all" type="button">All Pods</button>
+                            <button class="filter-tag" data-filter="javascript" type="button">JavaScript</button>
+                            <button class="filter-tag" data-filter="python" type="button">Python</button>
+                            <button class="filter-tag" data-filter="react" type="button">React</button>
+                            <button class="filter-tag" data-filter="nodejs" type="button">Node.js</button>
+                            <button class="filter-tag" data-filter="devops" type="button">DevOps</button>
+                            <button class="filter-tag" data-filter="ai" type="button">AI/ML</button>
+                        </div>
+                    </div>
+                    <div id="browsePodsContainer" class="browse-pods-container">
+                        <div class="loading-pods">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Loading pods...</p>
+                        </div>
+                    </div>
+                    <div class="empty-state" id="emptyBrowseState" style="display: none;">
+                        <i class="fas fa-comments"></i>
+                        <h4>No pods found</h4>
+                        <p>Try adjusting your search or create a new pod!</p>
+                        <button class="btn btn-primary" id="createFromBrowse" type="button">
+                            <i class="fas fa-plus"></i> Create New Pod
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="loading-overlay">
+            <div class="loading-spinner">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Connecting...</p>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toastContainer" class="toast-container">
+            <!-- Toast notifications will appear here -->
+        </div>
+
+        <!-- Connection Status Indicator -->
+        <div id="connectionStatus" class="connection-status" style="display: none;">
+            <i class="fas fa-circle"></i> <span id="connectionText">Connecting...</span>
+        </div>
+    </div>
+
+    <!-- Socket.io -->
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/js/auth.js"></script>
+    <script src="/js/dashboard.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>
